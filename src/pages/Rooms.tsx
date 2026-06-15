@@ -1,22 +1,35 @@
-import { FilterOutlined } from '@ant-design/icons';
-import { Button, Drawer, Select, Space, Typography } from 'antd';
+import { FilterOutlined, ToolOutlined } from '@ant-design/icons';
+import { Button, Drawer, Modal, Select, Space, Tag, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EquipmentTag } from '@/components/common/EquipmentTag';
 import { EmptyState } from '@/components/common/EmptyState';
+import { RepairForm } from '@/components/common/RepairForm';
 import { RoomStatusCard } from '@/components/common/RoomStatusCard';
 import { EQUIPMENT_LABELS, ROOM_CAPACITY_OPTIONS, ROOM_FLOORS, RoomEquipment, RoomStatus } from '@/constants/room';
+import { useAuth } from '@/hooks/useAuth';
 import type { Room } from '@/models/room';
 import { useBookingStore } from '@/stores/bookingStore';
+import { useRepairStore } from '@/stores/repairStore';
 import { useRoomStore } from '@/stores/roomStore';
-import { formatCapacity, formatEquipmentList, formatRoomStatus } from '@/utils/formatters';
+import {
+  formatCapacity,
+  formatDateTime,
+  formatEquipmentList,
+  formatRepairStatus,
+  formatRoomStatus,
+  getRepairStatusColor,
+} from '@/utils/formatters';
 
 export function Rooms() {
   const rooms = useRoomStore((state) => state.rooms);
   const bookings = useBookingStore((state) => state.bookings);
   const filters = useRoomStore((state) => state.filters);
   const setFilters = useRoomStore((state) => state.setFilters);
+  const { currentUser } = useAuth();
+  const getActiveRepairForRoom = useRepairStore((state) => state.getActiveRepairForRoom);
   const [activeRoom, setActiveRoom] = useState<Room | undefined>();
+  const [repairModalOpen, setRepairModalOpen] = useState(false);
 
   const filteredRooms = useMemo(() => {
     return rooms.filter((room) => {
@@ -97,7 +110,7 @@ export function Rooms() {
       )}
 
       <Drawer title={activeRoom?.name} open={Boolean(activeRoom)} onClose={() => setActiveRoom(undefined)} width={420}>
-        {activeRoom && (
+        {activeRoom && currentUser && (
           <Space direction="vertical" size={16} className="w-full">
             <Typography.Text>楼层：{activeRoom.floor}</Typography.Text>
             <Typography.Text>容量：{formatCapacity(activeRoom.capacity)}</Typography.Text>
@@ -109,14 +122,64 @@ export function Rooms() {
                 <EquipmentTag key={equipment} equipment={equipment} />
               ))}
             </Space>
+
+            {getActiveRepairForRoom(activeRoom.id) && (
+              <div className="p-3 rounded-lg bg-[var(--rf-warning-bg)] border border-[var(--rf-warning-border)]">
+                <Typography.Text strong className="text-[var(--rf-warning-text)]">
+                  当前存在进行中的报修
+                </Typography.Text>
+                <div className="mt-2">
+                  <Tag color={getRepairStatusColor(getActiveRepairForRoom(activeRoom.id)!.status)}>
+                    {formatRepairStatus(getActiveRepairForRoom(activeRoom.id)!.status)}
+                  </Tag>
+                  <Typography.Text type="secondary" className="text-xs block mt-1">
+                    提交时间：{formatDateTime(getActiveRepairForRoom(activeRoom.id)!.created_at)}
+                  </Typography.Text>
+                  <Typography.Text type="secondary" className="text-xs block">
+                    报修人：{getActiveRepairForRoom(activeRoom.id)!.reporter_name}
+                  </Typography.Text>
+                </div>
+              </div>
+            )}
+
             <Link to={`/booking?roomId=${activeRoom.id}`}>
               <Button type="primary" block disabled={activeRoom.status !== RoomStatus.AVAILABLE}>
                 去预约
               </Button>
             </Link>
+
+            <Button
+              icon={<ToolOutlined />}
+              danger
+              block
+              onClick={() => setRepairModalOpen(true)}
+              disabled={Boolean(getActiveRepairForRoom(activeRoom.id))}
+            >
+              {getActiveRepairForRoom(activeRoom.id) ? '已有进行中的报修' : '设备故障报修'}
+            </Button>
           </Space>
         )}
       </Drawer>
+
+      <Modal
+        title={`报修 - ${activeRoom?.name}`}
+        open={repairModalOpen}
+        onCancel={() => setRepairModalOpen(false)}
+        footer={null}
+        width={480}
+        destroyOnClose
+      >
+        {activeRoom && currentUser && (
+          <RepairForm
+            room={activeRoom}
+            currentUser={currentUser}
+            onSuccess={() => {
+              setRepairModalOpen(false);
+            }}
+            onCancel={() => setRepairModalOpen(false)}
+          />
+        )}
+      </Modal>
     </div>
   );
 }

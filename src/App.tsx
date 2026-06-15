@@ -29,6 +29,7 @@ import { GuardedRoute, RootRedirect, appRoutes } from '@/router';
 import { useAuthStore } from '@/stores/authStore';
 import { useBookingStore } from '@/stores/bookingStore';
 import { useRoomStore } from '@/stores/roomStore';
+import { useRepairStore } from '@/stores/repairStore';
 import { useThemeStore } from '@/stores/themeStore';
 import { formatDepartment } from '@/utils/formatters';
 
@@ -49,14 +50,15 @@ function AppShell() {
   const initializeAuth = useAuthStore((state) => state.initialize);
   const initializeRooms = useRoomStore((state) => state.initialize);
   const initializeBookings = useBookingStore((state) => state.initialize);
+  const initializeRepairs = useRepairStore((state) => state.initialize);
   const initializeTheme = useThemeStore((state) => state.initialize);
   const toggleTheme = useThemeStore((state) => state.toggle);
   const mode = useThemeStore((state) => state.mode);
   const tokens = useThemeStore((state) => state.tokens);
 
   useEffect(() => {
-    void Promise.all([initializeTheme(), initializeAuth(), initializeRooms(), initializeBookings()]);
-  }, [initializeAuth, initializeBookings, initializeRooms, initializeTheme]);
+    void Promise.all([initializeTheme(), initializeAuth(), initializeRooms(), initializeBookings(), initializeRepairs()]);
+  }, [initializeAuth, initializeBookings, initializeRepairs, initializeRooms, initializeTheme]);
 
   const selectedKey = useMemo(() => {
     const matched = navItems.find((item) => location.pathname.startsWith(item.key));

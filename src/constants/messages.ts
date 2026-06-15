@@ -46,3 +46,12 @@ export const BOOKING_STATUS_MESSAGES: Record<BookingStatus, string> = {
   [BookingStatus.ENDED]: '会议已结束，仅供回顾',
   [BookingStatus.CANCELLED]: '会议已取消，不占用会议室',
 };
+
+export const REPAIR_MESSAGES = {
+  submitSuccess: '报修已提交，会议室已临时设为维护状态',
+  resolveSuccess: '报修已解决，会议室已恢复可用',
+  processing: '报修已标记为处理中',
+  cancel: '报修已取消',
+  notifyTitle: '会议室故障通知',
+  notifyContent: '您预约的会议室因设备故障已临时设为维护状态，请调整您的会议安排',
+};

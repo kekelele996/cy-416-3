@@ -77,3 +77,8 @@ export async function checkInBooking(bookingId: string): Promise<Booking[]> {
 export async function getLatestConflictCache(): Promise<{ checkedAt?: string; roomId?: string; conflictIds: string[] }> {
   return getConflictCache({ conflictIds: [] });
 }
+
+export async function getBookingsByRoom(roomId: string): Promise<Booking[]> {
+  const bookings = await getBookings();
+  return bookings.filter((booking) => booking.room_id === roomId);
+}

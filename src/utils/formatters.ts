@@ -7,6 +7,14 @@ import {
   RoomEquipment,
   RoomStatus,
 } from '@/constants/room';
+import {
+  REPAIR_STATUS_COLORS,
+  REPAIR_STATUS_LABELS,
+  REPAIR_PRIORITY_COLORS,
+  REPAIR_PRIORITY_LABELS,
+  RepairStatus,
+  RepairPriority,
+} from '@/constants/repair';
 
 export function formatRoomStatus(status: RoomStatus): string {
   return ROOM_STATUS_LABELS[status] ?? '未知状态';
@@ -57,4 +65,20 @@ export function formatTimeRange(start: string, end: string): string {
 
 export function formatCapacity(capacity: number): string {
   return `${capacity} 人`;
+}
+
+export function formatRepairStatus(status: RepairStatus): string {
+  return REPAIR_STATUS_LABELS[status] ?? '未知状态';
+}
+
+export function getRepairStatusColor(status: RepairStatus): string {
+  return REPAIR_STATUS_COLORS[status] ?? 'default';
+}
+
+export function formatRepairPriority(priority: RepairPriority): string {
+  return REPAIR_PRIORITY_LABELS[priority] ?? '未知优先级';
+}
+
+export function getRepairPriorityColor(priority: RepairPriority): string {
+  return REPAIR_PRIORITY_COLORS[priority] ?? 'default';
 }
